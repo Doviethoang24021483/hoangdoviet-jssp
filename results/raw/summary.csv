@@ -139,3 +139,7 @@ timestamp,instance,n_jobs,n_machines,method,solver,lb_init,lb_source,ub_init,ub_
 2026-11-16 17:05:33,yn1,20,20,cpo,cpo-w1,694,"don gian (max job, max tai may)",1005,heuristic (co lich kem theo),812,897,False,TIMEOUT,1,3603.32,105.4
 2026-11-16 18:05:35,yn1,20,20,cplex,cplex-t1,694,"don gian (max job, max tai may)",1005,heuristic (co lich kem theo),763,950,False,TIMEOUT,1,3602.11,129.9
 2026-11-17 17:23:49,abz7,20,15,hybrid_C,cadical153+cpsat-w1,556,hop nhat: SAT tu CP-SAT 650,769,heuristic 769 -> CP-SAT 720s: 674,650,674,False,TIMEOUT,0,3600.13,1160.7
+2026-12-01 17:26:00,abz7,20,15,binary,cadical153,556,"don gian (max job, max tai may)",769,heuristic (co lich kem theo),610,662,False,TIMEOUT,3,3600.05,1239.3
+2026-12-01 18:26:00,abz8,20,15,binary,cadical153,566,"don gian (max job, max tai may)",805,heuristic (co lich kem theo),626,685,False,TIMEOUT,3,3600.03,1281.2
+2026-12-01 19:26:00,abz9,20,15,binary,cadical153,563,"don gian (max job, max tai may)",834,heuristic (co lich kem theo),631,698,False,TIMEOUT,3,3600.07,1319.1
+2026-12-01 20:26:00,yn1,20,20,binary,cadical153,694,"don gian (max job, max tai may)",1005,heuristic (co lich kem theo),850,927,False,TIMEOUT,3,3600.12,2164.2

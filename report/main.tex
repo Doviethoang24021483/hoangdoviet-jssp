@@ -7,6 +7,7 @@
 \usepackage{xcolor}
 \usepackage{url}
 \usepackage{capt-of}
+\usepackage{longtable}
 
 % ---- markers for things that must be filled in / double-checked before submission ----
 \newcommand{\todo}[1]{{\color{red}[TODO: #1]}}
@@ -41,9 +42,10 @@ The job-shop scheduling problem (JSSP) asks for a schedule of minimum makespan i
 We implement the SAT encoding of Crawford and Baker as used by Koshimura et al.\ for open JSSP instances, add one boundary rule needed for sound decoding, and solve the resulting decision problems with CaDiCaL through PySAT.
 Two search schemes are compared: repeated SAT calls, where each makespan threshold is encoded from scratch, and incremental SAT, where the formula is encoded once and the threshold is imposed through solver assumptions.
 Under identical conditions (single thread, same initial bounds, a per-instance wall-clock limit of 600, 900 and 3600\,s for small, medium and large instances), we compare both with CP-SAT, CP Optimizer, Gurobi and CPLEX MIP on 16 non-trivial benchmark instances up to $20\times20$.
-Incremental SAT is $1.5$--$28$ times faster than repeated SAT on every instance that both solve, and it gives the best lower bounds on two of the four large instances (abz8, yn1).
+On small instances incremental SAT is $8$--$28$ times faster than repeated SAT with descent, and with bisection it is $1.5$--$5.1$ times faster on every small and medium instance that both solve; on the hard instances, however, repeated SAT with bisection reaches intervals that are tighter on la21, orb01 and abz7 and identical on abz8, abz9 and yn1.
+On the large tier both SAT variants give the best lower bounds on abz8 and yn1 (tied), but on abz7 incremental SAT completed no SAT query and kept the initial interval $[556,769]$, while repeated SAT reached $[610,662]$.
 CP Optimizer, however, is the strongest method overall: it solves 13 of 16 instances, including abz7 (optimal makespan 656 in 1302\,s), and gives the best upper bound on all four large instances.
-The two MIP solvers are competitive only on small instances and give weak lower bounds on hard ones.
+The two MIP solvers solve as many small and medium instances as incremental SAT, with comparable PAR2, but when they time out their intervals are much wider (gaps of 13.9--17.1\% on la21 and orb01, against at most 3.8\% for the SAT variants and CP-SAT), and on abz7--abz9 their lower bounds stay at the initial bound.
 All results are single runs on one machine.
 \end{abstract}
 
@@ -206,7 +208,8 @@ Incremental SAT is the fastest on ft06 and CPLEX or Gurobi on small instances su
 On the medium tier CP Optimizer solves all six non-trivial instances, CP-SAT five, and all other methods four.
 Only CP Optimizer proves la21 (1046 in 37.5\,s).
 On orb01, CP Optimizer needs 16.2\,s and CP-SAT 555.8\,s; the other four methods time out, with repeated SAT reaching [1052, 1059].
-On the unsolved medium runs the mean gap is 3.4\% (incremental SAT), 1.3\% (repeated SAT), 1.3\% (CP-SAT), 15.5\% (Gurobi) and 16.4\% (CPLEX MIP).
+On la21, which only CP Optimizer solves, the gaps are 3.8\% (incremental SAT), 1.8\% (repeated SAT), 1.3\% (CP-SAT), 13.9\% (Gurobi) and 15.7\% (CPLEX MIP); on orb01, which CP-SAT also solves, they are 2.9\% (incremental SAT), 0.7\% (repeated SAT), 17.1\% (Gurobi) and 17.1\% (CPLEX MIP).
+The tier means in Table~\ref{tab:summary} average over different sets of unsolved runs (two for the SAT variants and the MIP solvers, one for CP-SAT), so they should not be used on their own to rank the methods.
 The large MIP gaps come from lower bounds that stay at the initial bound (935 on la21 for both MIP solvers), whereas SAT and CP-SAT reach 1014--1034.
 A plausible, untested explanation is the weak linear relaxation of the big-M constraints.
 
@@ -225,16 +228,17 @@ On the four large instances only CP Optimizer proves an optimum: abz7 has makesp
 This value is consistent with every other result (CP-SAT's interval $[651,665]$ contains it) and equals the optimum listed for abz7 in the JSPLIB benchmark collection \citep{jsplib}.
 Table~\ref{tab:main} and Figure~\ref{fig:large} give the intervals for all methods.
 
-\inlinefig{\textwidth}{figures/large_bounds.pdf}{Proven $[\mathrm{LB},\mathrm{UB}]$ intervals on the large instances after 3600\,s. Repeated SAT was not run on this tier.\label{fig:large}}
+\inlinefig{\textwidth}{figures/large_bounds.pdf}{Proven $[\mathrm{LB},\mathrm{UB}]$ intervals on the large instances after 3600\,s.\label{fig:large}}
 
 \begin{itemize}
  \item \textbf{Upper bounds.} CP Optimizer has the best upper bound on all four instances (656, 678, 682 and 897 for abz7, abz8, abz9, yn1).
- \item \textbf{Lower bounds.} CP Optimizer has the best lower bound on abz7 (656, optimal) and abz9 (656), incremental SAT on abz8 (626) and yn1 (850).
- \item \textbf{MIP.} Gurobi's and CPLEX's lower bounds equal the initial bound on abz7--abz9, and both give wider intervals than every other method.
- \item \textbf{Gaps.} Mean relative gap over unsolved runs: CP Optimizer 8.3\% (three runs), CP-SAT 11.7\%, incremental SAT 16.9\%, Gurobi 24.2\% and CPLEX 28.3\%.
+ \item \textbf{Lower bounds.} CP Optimizer has the best lower bound on abz7 (656, optimal) and abz9 (656), both SAT variants on abz8 (626) and yn1 (850), with identical bounds.
+ \item \textbf{MIP.} Gurobi's and CPLEX's lower bounds equal the initial bound on abz7--abz9. Their intervals are wider than those of CP-SAT, CP Optimizer and repeated SAT on all four instances, and wider than those of incremental SAT on abz8, abz9 and yn1; only on abz7 are they narrower than incremental SAT ($[556,685]$ and $[556,721]$ vs.\ $[556,769]$).
+ \item \textbf{Gaps.} Mean relative gap over unsolved runs, as in Table~\ref{tab:summary}: CP Optimizer 8.3\% (three runs), repeated SAT 9.4\%, CP-SAT 11.7\%, incremental SAT 16.9\%, Gurobi 24.2\% and CPLEX 28.3\%. These means are taken over different instances (CP Optimizer solves abz7), and the mean of incremental SAT is dominated by abz7, where its interval is the initial one (38.3\%). On the three instances that no method solves (abz8, abz9, yn1) the means are 8.3\% (CP Optimizer), 9.7\% (each SAT variant, with identical intervals), 14.9\% (CP-SAT), 24.5\% (Gurobi) and 27.9\% (CPLEX MIP), so the SAT variants are tighter than CP-SAT there.
+ \item \textbf{SAT variants on abz7.} Incremental SAT returned the initial interval $[556,769]$: the raw results record no completed SAT query within 3600\,s, so no bound was improved. Repeated SAT with bisection reached $[610,662]$ on the same instance, from the same initial bounds, and on abz8, abz9 and yn1 the two variants return identical intervals. We did not examine why incremental SAT is so much slower on abz7, nor whether its time was spent in the first query or in the encoding.
 \end{itemize}
 Our best intervals for abz9 ($[656,682]$) and yn1 ($[850,897]$) contain the optima 678 and 884 that \citet{koshimura2010} report; for abz8 their lower bound (659) is above ours (626).
-Thus on these instances the SAT approach does not reach the published certification within one hour on one thread, but the SAT lower bounds remain the strongest on two of four instances.
+Thus on these instances the SAT approach does not reach the published certification within one hour on one thread, but the SAT lower bounds are the strongest (tied between the two variants) on two of the four instances.
 
 \subsection{Repeated versus incremental SAT}
 \input{tables/incremental_wrap.tex}
@@ -244,6 +248,7 @@ On medium instances that both solve, bisection with assumptions is 1.5--3.0 time
 Bisection needs only 3 to 9 SAT calls on the instances it solves, far fewer than descent (up to 145 calls on ft10).
 The advantage reverses on the harder medium instances: within 900\,s, repeated SAT reaches tighter bounds on la21 ($[1034,1053]$ vs.\ $[1014,1053]$) and orb01 ($[1052,1059]$ vs.\ $[1044,1074]$).
 We attribute this to the larger formula that incremental SAT builds at $H=\mathrm{UB}_0$, but we did not test this explanation.
+On the large tier the two variants give the same interval on abz8, abz9 and yn1, and repeated SAT is much tighter on abz7 ($[610,662]$ vs.\ $[556,769]$), so within our time limits incremental SAT is never tighter than repeated SAT on the hard instances: it is behind on la21, orb01 and abz7 and tied on the other three.
 
 \subsection{Hybrid CP-SAT $+$ SAT}
 \input{tables/hybrid_wrap.tex}
@@ -266,15 +271,16 @@ The 20\% warm-up reduces SAT time, and the bounds from a 3--12 minute CP-SAT run
 \section{Conclusion}\label{sec:concl}
 %=====================================================================
 We implemented the Crawford--Koshimura SAT encoding for the JSSP, added a boundary rule needed for sound decoding, and compared repeated and incremental SAT with CP-SAT, CP Optimizer, Gurobi and CPLEX MIP under a common single-thread protocol.
-Incremental SAT with assumptions is clearly faster than re-encoding when both finish, and SAT gives the best lower bounds on two of the four large instances.
-Overall, however, CP Optimizer was the strongest exact method in our runs, solving 13 of 16 instances and proving abz7 optimal, while the two MIP solvers were competitive only on small instances.
+Incremental SAT with assumptions is clearly faster than re-encoding on the small and medium instances that both solve (8--28 times with descent, 1.5--5.1 times with bisection), but on the hard instances, within the time limit, repeated SAT with bisection reaches intervals that are as tight or tighter (tighter on la21, orb01 and abz7, identical on abz8, abz9 and yn1).
+On the large tier both SAT variants give the best lower bounds on two of the four instances (abz8, yn1).
+Overall, however, CP Optimizer was the strongest exact method in our runs, solving 13 of 16 instances and proving abz7 optimal, while the two MIP solvers solved as many small and medium instances as incremental SAT but left much wider gaps when they timed out.
 Future work includes multi-thread runs, repeated runs for variance, the remaining Yamada--Nakano instances, and a tighter encoding (for example a smaller initial $H$ for incremental search).
 
 \section*{Data availability}
-Source code, benchmark scripts and raw results (\texttt{summary.csv}) are available at \url{https://github.com/thinh1598/JSSP}.
+Source code, benchmark scripts and raw results (\texttt{summary.csv}) are available at \url{https://github.com/Doviethoang24021483/hoangdoviet-jssp}.
 
 \section*{Declaration of generative AI use}
-During the preparation of this work the authors used Claude (Anthropic) to help implement and test the code, to analyse the experimental results and to draft and edit the manuscript. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+During the preparation of this work the authors used Claude (Anthropic) to help write and test the code, to analyse the experimental results, and to draft and edit the manuscript. The authors defined the research questions and the experimental protocol, ran all experiments on their own machine, and checked the code, results and text; they take full responsibility for the content of the publication.
 
 %=====================================================================
 \appendix
@@ -312,6 +318,73 @@ Our test suite contains a $2\times2$ instance with optimum~7 for which R1--R8 al
 We stress that this concerns our reading of the original formulation; the original may assume a different convention.
 
 \bibliographystyle{cas-model2-names}
+\section*{Declaration of external sources and reused components}
+The encoding, the two search schemes, the baseline models, the schedule validator, the experiment runner and the analysis scripts are our own implementations, developed with the assistance of Claude (see the declaration of generative AI use above).
+They follow the formulations of the cited papers but do not copy source code from them.
+The third-party software, data and formulations we rely on are listed in Table~\ref{tab:sources}.
+
+{\small
+\begin{longtable}{@{}p{0.22\textwidth}p{0.36\textwidth}p{0.34\textwidth}@{}}
+\caption{External sources and reused components.}\label{tab:sources}\\
+\hline
+\textbf{Component} & \textbf{Source} & \textbf{How it is used / what is ours}\\
+\hline\endhead
+SAT encoding R1--R8 & \citet{crawford1994}; \citet{koshimura2010} & Formulas followed and implemented by us. R9, the decoder and the validator are our additions.\\
+SAT solver & CaDiCaL 1.5.3 \citep{biere2020} through PySAT \citep{ignatiev2018} & Used as a library, unchanged.\\
+Incremental search & Assumption interface of incremental SAT \citep{een2003temporal} & Technique reused; the threshold assumptions $\mathcal A_L$ and Proposition~1 are ours.\\
+MIP model & Big-M formulation of \citet{manne1960} & Formulation followed; model code for Gurobi and CPLEX written by us.\\
+CP models & Interval variables and no-overlap constraints \citep{laborie2018} & Standard modelling pattern; model code for CP-SAT and CP Optimizer written by us.\\
+CP-SAT & OR-Tools \citep{ortools} & Solver used as a library.\\
+CP Optimizer, CPLEX MIP & IBM ILOG CPLEX Optimization Studio 22.2.0 \citep{cplex}, \texttt{docplex.cp} & Solvers used as libraries or executables; academic licence.\\
+Gurobi & Gurobi 14.0.0 \citep{gurobi} & Solver used as a library; academic licence, never committed to the repository.\\
+Initial bounds & Priority-rule dispatching (most work remaining, shortest and longest processing time) & Standard rules, implemented by us; the lower bound is the longest job or the most loaded machine.\\
+Benchmark instances & OR-Library file \texttt{jobshop1.txt} \citep{beasley1990}, containing the instances of \citet{fisher1963}, \citet{lawrence1984}, \citet{adams1988}, \citet{applegate1991} and \citet{yamada1992} & Downloaded by our script \texttt{fetch\_benchmarks.py}; instance data are not modified.\\
+Reference values & \citet{koshimura2010}; JSPLIB \citep{jsplib} & Used only for comparison (for example the optimum of abz7); never given to any solver.\\
+Python libraries & NumPy, pandas, Matplotlib, psutil, pytest & Analysis, plotting, memory measurement and tests.\\
+Report template & Elsevier \texttt{cas-sc} class (Overleaf template) & Typesetting only.\\
+Generative AI & Claude (Anthropic) & Declared in the section above.\\
+\hline
+\end{longtable}
+}
+
+\section*{Division of work}
+Table~\ref{tab:work} lists the work done by each author and its share of the total effort.
+Overall contribution: Do Viet Hoang 62.5\%, Nguyen Phuc Thinh 37.5\%.
+Do Viet Hoang was responsible for the code and the experiments (developed with the assistance of Claude, see the declaration of generative AI use above) and presents the work in the oral defence; Nguyen Phuc Thinh did the reading, literature, report writing and verification work.
+
+{\small
+\begin{longtable}{@{}p{0.04\textwidth}p{0.43\textwidth}p{0.08\textwidth}p{0.07\textwidth}p{0.24\textwidth}@{}}
+\caption{Division of work. ``Share'' is the percentage of the total project effort; ``Evidence'' points to the file or section in the repository or report.}\label{tab:work}\\
+\hline
+\textbf{No.} & \textbf{Work item} & \textbf{Who} & \textbf{Share (\%)} & \textbf{Evidence}\\
+\hline\endhead
+1 & Implementation of the SAT encoding (R1--R8), the decoder, and the discovery and test of the boundary rule R9 & Hoang & 11.0 & \texttt{src/jssp/crawford.py}; Appendix~B\\
+2 & Independent schedule validator used to re-check every schedule & Hoang & 3.5 & \texttt{src/jssp/validate.py}\\
+3 & Repeated SAT (descent, bisection) and incremental SAT with assumptions; proof of Proposition~1 & Hoang & 10.0 & \texttt{search\_multi.py}, \texttt{incremental.py}; Appendix~A\\
+4 & Baseline models: CP-SAT, CP Optimizer, Gurobi MIP, CPLEX MIP & Hoang & 8.0 & \texttt{cpsat.py}, \texttt{cpo.py}, \texttt{mip.py}, \texttt{gurobi\_solver.py}, \texttt{cplex\_mip.py}\\
+5 & Initial bounds: priority-rule heuristic for UB$_0$ and simple LB$_0$ & Hoang & 3.0 & \texttt{heuristic.py}, \texttt{instance.py}; Section~2.1\\
+6 & Fair-comparison runner: one subprocess per run, time and memory limits, re-validation of schedules & Hoang & 5.5 & \texttt{runner.py}, \texttt{baselines.py}, \texttt{suite.py}\\
+7 & Running all experiments on one laptop (small, medium and large tiers), monitoring, and re-running disturbed rows & Hoang & 6.0 & \texttt{results/raw/}; Section~4.1\\
+8 & Hybrid CP-SAT $+$ SAT experiment & Hoang & 2.0 & \texttt{hybrid.py}; Section~4.5\\
+9 & Analysis: consistency checks, tables, cactus plot and other figures & Hoang & 4.5 & \texttt{analysis.py}, \texttt{analyze.py}, \texttt{make\_report\_assets.py}\\
+10 & Unit tests for the encoding, search, baselines and analysis & Hoang & 2.5 & \texttt{tests/}\\
+11 & Repository, README and reproduction instructions & Hoang & 2.0 & GitHub repository, \texttt{README.md}\\
+12 & Checking literature values against \citet{koshimura2010} and JSPLIB; report typesetting in Overleaf & Hoang & 2.5 & Section~4.3; \texttt{report/}\\
+13 & Slides, speaking script and the oral presentation (presented by Hoang) & Hoang & 2.0 & Slides\\
+14 & Reading the reference paper \citep{koshimura2010} and \citet{crawford1994}; written notes on the encoding and on the results to compare with & Thinh & 6.0 & Sections~1 and~2\\
+15 & Literature search for related work and preparation of the reference list & Thinh & 6.0 & Section~2.3; \texttt{refs.bib}\\
+16 & Revising and rewriting the introduction, problem definition and related-work sections & Thinh & 8.0 & Sections~1--2\\
+17 & Describing the benchmark instances and the experimental setup; preparing the instance table & Thinh & 4.5 & Sections~4.1--4.2\\
+18 & Proofreading the report and checking every table value against \texttt{summary.csv} and the literature & Thinh & 5.0 & Sections~3--4\\
+19 & Formatting figures, tables and references; writing the declarations (AI use, sources, division of work) & Thinh & 4.0 & Declarations; Tables~\ref{tab:sources} and~\ref{tab:work}\\
+20 & Reviewing the slides and the script, and rehearsing questions for the defence & Thinh & 4.0 & Slides\\*
+\hline
+\multicolumn{3}{@{}r}{\textbf{Total Hoang}} & \textbf{62.5} & \\*
+\multicolumn{3}{@{}r}{\textbf{Total Thinh}} & \textbf{37.5} & \\*
+\multicolumn{3}{@{}r}{\textbf{Total}} & \textbf{100.0} & \\
+\hline
+\end{longtable}
+}
 \bibliography{refs}
 
 \end{document}

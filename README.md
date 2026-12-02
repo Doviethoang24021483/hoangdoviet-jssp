@@ -21,8 +21,10 @@ IEICE Trans. Inf. & Syst., E93-D(8), 2010.
 
 - 16 non-trivial benchmark instances up to 20x20; time limits 600 / 900 / 3600 s (small / medium / large).
 - CP Optimizer proves 13 of 16 optimal (including abz7 = 656 in 1302 s) and has the best upper bound on all four large instances.
-- Incremental SAT is 1.5-28 times faster than repeated SAT where both finish, and gives the best lower bounds on abz8 and yn1.
-- Gurobi and CPLEX MIP are competitive only on small instances.
+- Incremental SAT is 8-28 times faster than repeated SAT with descent and 1.5-5.1 times faster with bisection on the instances both solve.
+  On the hard instances (la21, orb01, abz7) repeated SAT with bisection reaches tighter intervals; on abz8, abz9 and yn1 the two SAT variants give identical intervals.
+  Both SAT variants give the best lower bounds on abz8 and yn1.
+- Gurobi and CPLEX MIP solve as many small and medium instances as incremental SAT but leave much wider gaps when they time out.
 - Details, tables and caveats are in `report/main.tex`; raw rows are in `results/raw/summary.csv`.
 
 ## Repository layout
@@ -95,6 +97,7 @@ command resumes an interrupted run):
 python scripts/run_suite.py --tier small --dry-run   # preview only
 python scripts/run_suite.py --tier medium --max-hours 6
 python scripts/run_suite.py --instances abz9 yn1 --methods cpo,cplex --budget 3600
+python scripts/run_suite.py --instances abz7 abz8 abz9 yn1 --methods binary --budget 3600   # repeated SAT (bisection) on the large tier
 python scripts/run_hybrid.py --instances la21 orb01 --variants B,C --budget 900     # CP-SAT + SAT hybrid
 ```
 

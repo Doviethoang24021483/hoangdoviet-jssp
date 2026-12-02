@@ -13,6 +13,7 @@
 | medium | 900 | CP Optimizer | 6 | 6 | 10.6 |  | 98.0 |
 | medium | 900 | CPLEX MIP | 6 | 4 | 621.4 | 16.39 | 58.0 |
 | large | 3600 | Inc. SAT | 4 | 0 | 7200.0 | 16.85 | 1507.0 |
+| large | 3600 | SAT (chia doi) | 4 | 0 | 7200.0 | 9.41 | 1501.0 |
 | large | 3600 | CP-SAT | 4 | 0 | 7200.0 | 11.7 | 130.0 |
 | large | 3600 | Gurobi MIP | 4 | 0 | 7200.0 | 24.19 | 178.0 |
 | large | 3600 | CP Optimizer | 4 | 1 | 5725.4 | 8.34 | 105.0 |

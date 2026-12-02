@@ -20,11 +20,12 @@ Medium (900 s) & Inc. SAT & 4/6 & 623.8 & 3.4 & 553 \\
  & CPLEX MIP & 4/6 & 621.4 & 16.4 & 58 \\
 \midrule
 Large (3600 s) & Inc. SAT & 0/4 & 7200.0 & 16.9 & 1507 \\
+ & SAT (bisect) & 0/4 & 7200.0 & 9.4 & 1501 \\
  & CP-SAT & 0/4 & 7200.0 & 11.7 & 130 \\
  & Gurobi MIP & 0/4 & 7200.0 & 24.2 & 178 \\
  & CP Optimizer & 1/4 & 5725.4 & 8.3 & 105 \\
  & CPLEX MIP & 0/4 & 7200.0 & 28.3 & 164 \\
 \bottomrule
 \end{tabular}
-\caption{Per tier: instances solved, PAR2 (unsolved counted as twice the limit), mean relative gap $(\mathrm{UB}-\mathrm{LB})/\mathrm{LB}$ over unsolved runs, and mean peak memory.}\label{tab:summary}
+\caption{Per tier: instances solved, PAR2 (unsolved counted as twice the limit), mean relative gap $(\mathrm{UB}-\mathrm{LB})/\mathrm{LB}$ over unsolved runs, and mean peak memory. The gap is averaged over the runs that each method leaves unsolved, which are not the same instances for every method.}\label{tab:summary}
 \end{table}

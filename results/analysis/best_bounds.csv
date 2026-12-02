@@ -14,6 +14,6 @@ abz5,10x10,1234,(da toi uu),1234,(da toi uu),True,CP Optimizer 2.9s
 abz6,10x10,943,(da toi uu),943,(da toi uu),True,CP Optimizer 2.7s
 orb01,10x10,1059,(da toi uu),1059,(da toi uu),True,CP Optimizer 16.2s
 abz7,20x15,656,(da toi uu),656,(da toi uu),True,CP Optimizer 1301.8s
-abz8,20x15,626,Inc. SAT,678,CP Optimizer,False,
+abz8,20x15,626,Inc. SAT / SAT (chia doi),678,CP Optimizer,False,
 abz9,20x15,656,CP Optimizer,682,CP Optimizer,False,
-yn1,20x20,850,Inc. SAT,897,CP Optimizer,False,
+yn1,20x20,850,Inc. SAT / SAT (chia doi),897,CP Optimizer,False,

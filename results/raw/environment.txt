@@ -152,3 +152,14 @@ gurobipy: 14.0.0
 docplex: 2.32.264
 psutil: 7.2.2
 ---
+thoi diem: 2026-12-01 16:26:00
+he dieu hanh: Windows-11-10.0.26200-SP0
+CPU: Intel64 Family 6 Model 154 Stepping 3, GenuineIntel | so luong logic: 16
+python: 3.13.11
+RAM: 7.7 GB
+pysat: 1.9.dev25
+ortools: 9.15.6755
+gurobipy: 14.0.0
+docplex: 2.32.264
+psutil: 7.2.2
+---
