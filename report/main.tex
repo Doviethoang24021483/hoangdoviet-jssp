@@ -38,14 +38,12 @@
 \address[1]{Faculty of Information Technology, VNU University of Engineering and Technology, Hanoi, Vietnam}
 
 \begin{abstract}
-The job-shop scheduling problem (JSSP) asks for a schedule of minimum makespan in which every job visits its machines in a prescribed order and every machine processes one operation at a time.
-We implement the SAT encoding of Crawford and Baker as used by Koshimura et al.\ for open JSSP instances, add one boundary rule needed for sound decoding, and solve the resulting decision problems with CaDiCaL through PySAT.
-Two search schemes are compared: repeated SAT calls, where each makespan threshold is encoded from scratch, and incremental SAT, where the formula is encoded once and the threshold is imposed through solver assumptions.
-Under identical conditions (single thread, same initial bounds, a per-instance wall-clock limit of 600, 900 and 3600\,s for small, medium and large instances), we compare both with CP-SAT, CP Optimizer, Gurobi and CPLEX MIP on 16 non-trivial benchmark instances up to $20\times20$.
-On small instances incremental SAT is $8$--$28$ times faster than repeated SAT with descent, and with bisection it is $1.5$--$5.1$ times faster on every small and medium instance that both solve; on the hard instances, however, repeated SAT with bisection reaches intervals that are tighter on la21, orb01 and abz7 and identical on abz8, abz9 and yn1.
-On the large tier both SAT variants give the best lower bounds on abz8 and yn1 (tied), but on abz7 incremental SAT completed no SAT query and kept the initial interval $[556,769]$, while repeated SAT reached $[610,662]$.
-CP Optimizer, however, is the strongest method overall: it solves 13 of 16 instances, including abz7 (optimal makespan 656 in 1302\,s), and gives the best upper bound on all four large instances.
-The two MIP solvers solve as many small and medium instances as incremental SAT, with comparable PAR2, but when they time out their intervals are much wider (gaps of 13.9--17.1\% on la21 and orb01, against at most 3.8\% for the SAT variants and CP-SAT), and on abz7--abz9 their lower bounds stay at the initial bound.
+The job-shop scheduling problem (JSSP) asks for a minimum-makespan schedule in which each job visits its machines in a prescribed order and each machine processes one operation at a time.
+We implement the SAT encoding of Crawford and Baker as used by Koshimura et al.\ for open instances, add one boundary rule needed for sound decoding, and solve it with CaDiCaL through PySAT.
+Two search schemes, repeated SAT (each makespan threshold encoded from scratch) and incremental SAT (one formula, thresholds set through assumptions), are compared with CP-SAT, CP Optimizer, Gurobi and CPLEX MIP on 16 non-trivial instances up to $20\times20$, with one thread, the same initial bounds and limits of 600, 900 and 3600\,s (small, medium, large).
+Incremental SAT is faster than repeated SAT on every small and medium instance that both solve (1.5 to 28 times, depending on the threshold rule), but on the hard instances repeated SAT reaches equal or tighter intervals.
+CP Optimizer is the strongest method: it solves 13 of 16 instances, including abz7 (optimum 656 in 1302\,s), and has the best upper bound on all four large instances.
+The two MIP solvers solve as many small and medium instances as incremental SAT but leave much wider gaps when they time out.
 All results are single runs on one machine.
 \end{abstract}
 
@@ -114,7 +112,8 @@ CP-SAT is part of OR-Tools \citep{ortools}; CP Optimizer is described by \citet{
 \subsection{Related work}
 \citet{crawford1994} showed that scheduling problems can be solved through SAT by encoding start-time thresholds and precedence variables, and compared several encodings.
 \citet{koshimura2010} used a variant of this encoding with MiniSat to close open instances; as we read their report, abz9 and yn1 were solved to optimality (makespans 678 and 884) and lower bounds were improved for abz8 and the yn2--yn4 instances.
-Their approach solves one formula per makespan threshold.
+The threshold variables $\sa_{a,t}$ and $\eb_{a,t}$ below are comparison variables of the kind used in the order encoding of \citet{tamura2006}, which represents each comparison $x\le a$ by a Boolean variable and which they applied to open-shop scheduling benchmarks.
+The approach of \citet{koshimura2010} solves one formula per makespan threshold. We use only this encoding and do not compare encodings, so our contribution is a re-implementation, a controlled comparison and the incremental variant, not a new encoding.
 Incremental SAT with assumptions \citep{een2003temporal} lets a solver reuse learned clauses across related queries, which is the natural fit for threshold search; we evaluate that fit empirically.
 CP Optimizer \citep{laborie2018} and CP-SAT \citep{ortools} are dedicated constraint solvers with specialised scheduling propagation, and MIP solvers solve the big-M model above by branch-and-cut.
 
@@ -234,7 +233,7 @@ Table~\ref{tab:main} and Figure~\ref{fig:large} give the intervals for all metho
  \item \textbf{Upper bounds.} CP Optimizer has the best upper bound on all four instances (656, 678, 682 and 897 for abz7, abz8, abz9, yn1).
  \item \textbf{Lower bounds.} CP Optimizer has the best lower bound on abz7 (656, optimal) and abz9 (656), both SAT variants on abz8 (626) and yn1 (850), with identical bounds.
  \item \textbf{MIP.} Gurobi's and CPLEX's lower bounds equal the initial bound on abz7--abz9. Their intervals are wider than those of CP-SAT, CP Optimizer and repeated SAT on all four instances, and wider than those of incremental SAT on abz8, abz9 and yn1; only on abz7 are they narrower than incremental SAT ($[556,685]$ and $[556,721]$ vs.\ $[556,769]$).
- \item \textbf{Gaps.} Mean relative gap over unsolved runs, as in Table~\ref{tab:summary}: CP Optimizer 8.3\% (three runs), repeated SAT 9.4\%, CP-SAT 11.7\%, incremental SAT 16.9\%, Gurobi 24.2\% and CPLEX 28.3\%. These means are taken over different instances (CP Optimizer solves abz7), and the mean of incremental SAT is dominated by abz7, where its interval is the initial one (38.3\%). On the three instances that no method solves (abz8, abz9, yn1) the means are 8.3\% (CP Optimizer), 9.7\% (each SAT variant, with identical intervals), 14.9\% (CP-SAT), 24.5\% (Gurobi) and 27.9\% (CPLEX MIP), so the SAT variants are tighter than CP-SAT there.
+ \item \textbf{Gaps.} Mean relative gap over unsolved runs, as in Table~\ref{tab:summary}: CP Optimizer 8.3\% (three runs), repeated SAT 9.4\%, CP-SAT 11.7\%, incremental SAT 16.9\%, Gurobi 24.2\% and CPLEX 28.3\%. These means are taken over different instances (CP Optimizer solves abz7), and the mean of incremental SAT is dominated by abz7, where its interval is the initial one (38.3\%). On the three instances that no method solves (abz8, abz9, yn1) the means are 8.3\% (CP Optimizer), 9.7\% (each SAT variant, with identical intervals), 14.9\% (CP-SAT), 24.5\% (Gurobi) and 27.9\% (CPLEX MIP), so the SAT variants are tighter than CP-SAT there. With single runs, small differences between these means should not be interpreted.
  \item \textbf{SAT variants on abz7.} Incremental SAT returned the initial interval $[556,769]$: the raw results record no completed SAT query within 3600\,s, so no bound was improved. Repeated SAT with bisection reached $[610,662]$ on the same instance, from the same initial bounds, and on abz8, abz9 and yn1 the two variants return identical intervals. We did not examine why incremental SAT is so much slower on abz7, nor whether its time was spent in the first query or in the encoding.
 \end{itemize}
 Our best intervals for abz9 ($[656,682]$) and yn1 ($[850,897]$) contain the optima 678 and 884 that \citet{koshimura2010} report; for abz8 their lower bound (659) is above ours (626).
@@ -247,7 +246,7 @@ With descent, incremental SAT is 8--28 times faster than repeated SAT (ft10: 425
 On medium instances that both solve, bisection with assumptions is 1.5--3.0 times faster (la11: 91.0 vs.\ 40.6\,s; la16: 49.1 vs.\ 16.4\,s; abz6: 35.7 vs.\ 11.8\,s).
 Bisection needs only 3 to 9 SAT calls on the instances it solves, far fewer than descent (up to 145 calls on ft10).
 The advantage reverses on the harder medium instances: within 900\,s, repeated SAT reaches tighter bounds on la21 ($[1034,1053]$ vs.\ $[1014,1053]$) and orb01 ($[1052,1059]$ vs.\ $[1044,1074]$).
-We attribute this to the larger formula that incremental SAT builds at $H=\mathrm{UB}_0$, but we did not test this explanation.
+A possible factor is the larger formula that incremental SAT builds at $H=\mathrm{UB}_0$; by the size formula of Section~\ref{sec:enc} it has only about $1.1$--$1.3$ times as many variables and clauses as the formula for the first threshold (for example $770/663\approx1.16$ on abz7), so size alone is unlikely to explain the difference. We did not test other factors, such as the effect of assumptions on the solver's preprocessing.
 On the large tier the two variants give the same interval on abz8, abz9 and yn1, and repeated SAT is much tighter on abz7 ($[610,662]$ vs.\ $[556,769]$), so within our time limits incremental SAT is never tighter than repeated SAT on the hard instances: it is behind on la21, orb01 and abz7 and tied on the other three.
 
 \subsection{Hybrid CP-SAT $+$ SAT}
@@ -255,6 +254,7 @@ On the large tier the two variants give the same interval on abz8, abz9 and yn1,
 Table~\ref{tab:hybrid} shows that the hybrid has no consistent benefit.
 Both variants prove orb01 (852--854\,s), which incremental SAT alone cannot, but CP-SAT alone is faster (555.8\,s).
 On la21, abz7 and abz8 the hybrid intervals are no tighter than those of the better of its two components, and on yn1 the lower bound of Hybrid~C (842) is below that of incremental SAT (850).
+Compared with repeated SAT, which Table~\ref{tab:hybrid} now includes, the hybrids prove orb01, have higher lower bounds on abz7 (650 vs.\ 610) and, for Hybrid~B, on abz9 (632 vs.\ 631), and a lower upper bound on yn1 (920 vs.\ 927); in the other entries the bound of repeated SAT is equal or better.
 The 20\% warm-up reduces SAT time, and the bounds from a 3--12 minute CP-SAT run do not compensate for it on these instances.
 
 \subsection{Threats to validity}
