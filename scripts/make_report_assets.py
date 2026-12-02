@@ -177,8 +177,8 @@ def tab_summary(rows) -> None:
 
 def tab_incremental(rows) -> None:
     """Giam dan vs chia doi, nhieu lan vs incremental, tren cac bai nho (kiem chung vai tro cua incremental)."""
-    cols = [("descent", "cadical153", "Multi-SAT descent"), ("binary", "cadical153", "Multi-SAT bisect"),
-            ("inc_descent", "cadical153", "Inc. SAT descent"), ("inc_binary", "cadical153", "Inc. SAT bisect")]
+    cols = [("descent", "cadical153", "SAT (descent)"), ("binary", "cadical153", "SAT (bisect)"),
+            ("inc_descent", "cadical153", "Inc. SAT (descent)"), ("inc_binary", "cadical153", "Inc. SAT (bisect)")]
     names = [n for n in an.TIER_ORDER["small"] if n != "la05" and all((n, m, s) in rows for m, s, _ in cols)]
     lines = [r"\begin{tabular}{lr" + "r" * len(cols) + "}", r"\toprule",
              "Instance & Opt. & " + " & ".join(c[2] for c in cols) + r" \\", r"\midrule"]
@@ -192,7 +192,8 @@ def tab_incremental(rows) -> None:
 
 
 def tab_hybrid(rows) -> None:
-    cols = [("inc_binary", "cadical153", "Inc. SAT"), ("cpsat", "cpsat-w1", "CP-SAT"),
+    cols = [("inc_binary", "cadical153", "Inc. SAT"), ("binary", "cadical153", "SAT (bisect)"),
+            ("cpsat", "cpsat-w1", "CP-SAT"),
             ("hybrid_B", "cadical153+cpsat-w1", "Hybrid B"), ("hybrid_C", "cadical153+cpsat-w1", "Hybrid C")]
     names = [n for n in ("la21", "orb01", "abz7", "abz8", "abz9", "yn1") if (n, "hybrid_C", cols[-1][1]) in rows]
     lines = [r"\begin{tabular}{l" + "r" * len(cols) + "}", r"\toprule",
@@ -209,15 +210,18 @@ def write_wrappers() -> None:
         "main": ("tab:main", True,
                  "Results on all non-trivial instances. A number is the time (s) to a proven optimum; "
                  "$[\\mathrm{LB},\\mathrm{UB}]$ is the proven interval at the time limit; bold marks the best method "
-                 "(fastest proof, otherwise best interval); -- means not run. Limits: 600\\,s (ft06--ft10), 900\\,s "
+                 "(fastest proof; if no method proves optimality, the smallest upper bound, ties broken by the larger "
+                 "lower bound); SAT (bisect) is repeated SAT and Inc. SAT is incremental SAT, both with bisection; "
+                 "-- means not run. Limits: 600\\,s (ft06--ft10), 900\\,s "
                  "(la11--orb01), 3600\\,s (abz7--yn1). Single run, one thread."),
         "summary": ("tab:summary", False,
                     "Per tier: instances solved, PAR2 (unsolved counted as twice the limit), mean relative gap "
-                    "$(\\mathrm{UB}-\\mathrm{LB})/\\mathrm{LB}$ over unsolved runs, and mean peak memory."),
+                    "$(\\mathrm{UB}-\\mathrm{LB})/\\mathrm{LB}$ over unsolved runs, and mean peak memory. The gap is averaged over the runs that each method "
+                    "leaves unsolved, which are not the same instances for every method."),
         "incremental": ("tab:inc", False,
                         "Time (s) of the four SAT search variants on small instances (CaDiCaL, bold = fastest)."),
         "hybrid": ("tab:hybrid", False,
-                   "Hybrid CP-SAT $+$ SAT against its components on instances not solved by the plain SAT search "
+                   "Hybrid CP-SAT $+$ SAT against its components (and repeated SAT) on instances not solved by incremental SAT "
                    "(time in s if proven optimal, otherwise the proven interval)."),
     }
     for name, (label, wide, cap) in spec.items():
